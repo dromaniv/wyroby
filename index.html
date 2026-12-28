@@ -359,9 +359,9 @@ th{font-size:15px}
   <h2 id="aiH">Ustawienia „Zapytaj AI”</h2>
   <fieldset><legend>Gdzie zadać pytanie</legend><div id="aiList" style="display:grid;gap:8px"></div></fieldset>
   <fieldset id="aiGpt"><legend>ChatGPT</legend>
+    <label class="aichk"><input type="checkbox" id="aiTmp"><span>Czat tymczasowy<small id="aiTmpN"></small></span></label>
     <label class="aichk"><input type="checkbox" id="aiPrj"><span>Otwieraj w projekcie ChatGPT<small>Wymaga zalogowania na konto, które ma dostęp do projektu. Inne osoby zobaczą błąd albo stronę logowania.</small></span></label>
     <div class="aif" id="aiPrjF"><label for="aiPrjU">Link do projektu</label><input type="url" id="aiPrjU" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://chatgpt.com/g/g-p-…/project" aria-describedby="aiPrjE"><small class="err" id="aiPrjE" aria-live="polite"></small></div>
-    <label class="aichk"><input type="checkbox" id="aiTmp"><span>Czat tymczasowy<small id="aiTmpN"></small></span></label>
   </fieldset>
   <div class="dlgf"><button class="btn" value="ok">Gotowe</button></div>
 </form></dialog>
@@ -458,7 +458,7 @@ function aiLink(){
 }
 function aiForm(){
   const a=aiId(),pu=prjUrl();
-  $("aiGpt").hidden=a!=="chatgpt";$("aiPrj").checked=!!P.prj;
+  $("aiGpt").hidden=a!=="chatgpt";$("aiPrj").checked=!!P.prj;$("aiPrjF").hidden=!P.prj;
   $("aiTmp").disabled=!!pu;$("aiTmp").checked=!!P.tmp&&!pu;
   $("aiTmpN").textContent=pu?"Wyłączony, bo pytanie trafia do projektu.":"Tylko po zalogowaniu. Bez konta ChatGPT najpierw pokaże logowanie.";
   $("aiPrjE").textContent=P.prj&&!pu?"To nie wygląda na link do projektu ChatGPT. Pytanie trafi do zwykłego czatu.":"";
