@@ -137,8 +137,31 @@ input[type=search]{flex:1 1 240px}
 @media(max-width:699px){.qnav{bottom:calc(66px + env(safe-area-inset-bottom,0px))}}
 .qnav .btn{flex:1 1 auto}@media(min-width:521px){.qnav .btn{flex:0 0 auto}}
 .ai{margin-right:7px;font-size:1.05em;line-height:1}
-.gtmp{display:flex;gap:8px;align-items:flex-start;margin-top:12px;font-size:14px;color:var(--mute);cursor:pointer;width:fit-content}
-.gtmp input{width:18px;height:18px;margin:1px 0 0;flex:none;accent-color:var(--acc)}
+.split{display:inline-flex;flex:0 0 auto}.split[hidden]{display:none}
+@media(max-width:520px){.qnav .split{flex:1 1 auto}.qnav .split .btn{flex:1 1 auto}}
+.split #qGpt{border-radius:12px 0 0 12px}
+.qnav .split .gear{flex:none;border-radius:0 12px 12px 0;border-left:0;padding:0;width:46px;color:var(--mute)}
+.gear svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#aiDlg{width:min(560px,calc(100% - 24px));max-height:calc(100dvh - 24px);padding:0;border:1px solid var(--edge);border-radius:16px;background:var(--bg);color:var(--ink);box-shadow:0 20px 60px rgb(0 0 0/.35)}
+#aiDlg::backdrop{background:rgb(8 12 24/.55)}
+#aiDlg form{padding:clamp(18px,4vw,26px);display:grid;gap:18px}
+#aiDlg h2{font-size:22px}
+#aiDlg fieldset{border:0;padding:0;margin:0;display:grid;gap:8px}
+#aiDlg fieldset[hidden]{display:none}
+#aiDlg legend{font-weight:700;padding:0;margin-bottom:8px;float:left;width:100%}
+.prov{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer}
+.prov:has(input:checked){border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.prov input,.aichk input{width:18px;height:18px;margin:3px 0 0;flex:none;accent-color:var(--acc)}
+.prov b{display:block}.prov small,.aichk small,.aif small{display:block;color:var(--mute);font-size:14px;line-height:1.4}
+.acct{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;font-size:13px;font-weight:700;vertical-align:1px;background:var(--warnbg);color:var(--warn)}
+.acct.free{background:var(--okbg);color:var(--ok)}
+.aichk{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+.aichk:has(input:disabled){opacity:.6;cursor:default}
+.aif{display:grid;gap:4px;margin-left:28px}.aif[hidden]{display:none}
+.aif input{font-size:15px;color:var(--ink);background:var(--bg);border:1px solid var(--edge);border-radius:10px;padding:9px 12px;min-height:44px;width:100%}
+.aif .err{color:var(--bad);font-size:14px}
+.aino{font-size:14px;color:var(--mute);margin:0}
+.dlgf{display:flex;justify-content:flex-end;position:sticky;bottom:0;background:var(--bg);margin:0 calc(-1*clamp(18px,4vw,26px)) calc(-1*clamp(18px,4vw,26px));padding:12px clamp(18px,4vw,26px) clamp(14px,3vw,20px);border-top:1px solid var(--line)}
 .xp .btn{margin-top:10px;min-height:40px;padding:7px 14px;font-size:15px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:clamp(16px,3vw,30px)}
 .meta{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
@@ -333,6 +356,17 @@ th{font-size:15px}
   <section id="v-wrong" class="col" role="tabpanel" aria-labelledby="t-wrong" hidden></section>
   <div id="live" class="sr" aria-live="polite" aria-atomic="true"></div>
 </div></main>
+<dialog id="aiDlg" aria-labelledby="aiH"><form method="dialog">
+  <h2 id="aiH">Ustawienia „Zapytaj AI”</h2>
+  <fieldset><legend>Gdzie zadać pytanie</legend><div id="aiList" style="display:grid;gap:8px"></div>
+    <p class="aino">Nie działają z linkiem (gubią pytanie): Gemini, Copilot, DeepSeek.</p></fieldset>
+  <fieldset id="aiGpt"><legend>ChatGPT</legend>
+    <label class="aichk"><input type="checkbox" id="aiPrj"><span>Otwieraj w projekcie ChatGPT<small>Wymaga zalogowania na konto, które ma dostęp do projektu. Inne osoby zobaczą błąd albo stronę logowania.</small></span></label>
+    <div class="aif" id="aiPrjF"><label for="aiPrjU">Link do projektu</label><input type="url" id="aiPrjU" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://chatgpt.com/g/g-p-…/project" aria-describedby="aiPrjE"><small class="err" id="aiPrjE" aria-live="polite"></small></div>
+    <label class="aichk"><input type="checkbox" id="aiTmp"><span>Czat tymczasowy<small id="aiTmpN"></small></span></label>
+  </fieldset>
+  <div class="dlgf"><button class="btn" value="ok">Gotowe</button></div>
+</form></dialog>
 
 <script>
 {
@@ -368,7 +402,7 @@ const KEY="wyroby-v1";
 let S={r:{},b:{},k:{}};
 try{const x=JSON.parse(localStorage.getItem(KEY)||"null");if(x&&x.r)S={r:x.r||{},b:x.b||{},k:x.k||{}}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-const PKEY="wyroby-pref";let P={ord:"rand",exN:"30",exT:true,tmp:false};
+const PKEY="wyroby-pref";let P={ord:"rand",exN:"30",exT:true,tmp:false,ai:"chatgpt",prj:true,prjU:""};
 try{const x=JSON.parse(localStorage.getItem(PKEY)||"null");if(x&&typeof x==="object")P=Object.assign(P,x)}catch(e){}
 const saveP=()=>{try{localStorage.setItem(PKEY,JSON.stringify(P))}catch(e){}};
 const today=()=>{const d=new Date();return Math.floor((d.getTime()-d.getTimezoneOffset()*6e4)/864e5)};
@@ -379,22 +413,69 @@ function record(q,ok){
   S.r[q.id]=ok?1:0;S.b[q.id]=[nb,today()+GAP[nb]];save();header();
 }
 
-/* ChatGPT link (none of these parameters is documented by OpenAI; tested logged out on 2026-12-28):
-   ?q=      fills in the prompt and sends it at once, logged in or out.
-   ?prompt= only fills it in, does not send.
-   temporary-chat=true  sends a logged-out visitor to the login page (prompt runs after login);
-            logged-out ChatGPT has no temporary chats at all, and a page cannot tell whether
-            the reader is logged in. So it is opt-in (P.tmp, "czat tymczasowy" checkbox).
-   temporaryChat / temporary_chat, hints=, model=  were ignored (chat still sent normally).
-   GPT_MODEL adds &model=; left empty because it had no visible effect. */
-const GPT_MODEL="";
+/* "Zapytaj AI" links. Tested 2026-12-28 with one real question (logged out unless noted); none of these
+   parameters is documented except Claude's. Answer quality checked where a reply came back without an account.
+   ChatGPT  chatgpt.com/?q=  fills in and sends at once, logged in or out; ?prompt= only fills in.
+            temporary-chat=true sends a logged-out visitor to the login page (there are no logged-out
+            temporary chats), so it is opt-in. temporaryChat, temporary_chat, hints=, model= were ignored.
+            Project links (/g/g-p-…/project) need the owner's login; logged out they go to the login page.
+            Whether ?q= sends inside a project and whether temporary chat works there was not checked.
+   Google   google.com/search?udm=50&q=  (AI Mode, Gemini) sends at once, no account. Good answer.
+   Duck.ai  duckduckgo.com/?ia=chat&q=  fills in Duck.ai, one click to send; no account, chats private.
+            Good answer. duck.ai/?q= and duck.ai/chat?prompt= were ignored.
+   Claude   claude.ai/new?q=  logged out: login page that keeps the question (returnTo). Fills in after login
+            (support.claude.com "Open Claude desktop with a link").
+   Perplexity perplexity.ai/search?q=  sends at once; without an account it asks to sign up instead of answering.
+   Grok     grok.com/?q=  asks "Send this message?"; without an account a sign-up wall replaces the answer.
+   Le Chat  chat.mistral.ai/chat?q=  fills in; sending without an account goes to login, which keeps the question.
+   Not offered: Gemini (gemini.google.com ignores ?q= and ?prompt=), Copilot and DeepSeek (login page, question lost). */
+const AIS={
+  chatgpt:{n:"ChatGPT",acct:0,note:"Wysyła pytanie od razu. Konto nie jest potrzebne."},
+  google:{n:"Google, tryb AI",acct:0,u:"https://www.google.com/search?udm=50&q=",note:"Wysyła od razu, odpowiada model Gemini."},
+  duck:{n:"Duck.ai",acct:0,u:"https://duckduckgo.com/?ia=chat&q=",note:"Wpisuje pytanie, wyślij je jednym kliknięciem. Czaty są prywatne."},
+  claude:{n:"Claude",acct:1,u:"https://claude.ai/new?q=",note:"Wpisuje pytanie, wyślij je jednym kliknięciem."},
+  perplexity:{n:"Perplexity",acct:1,u:"https://www.perplexity.ai/search?q=",note:"Wysyła od razu."},
+  grok:{n:"Grok",acct:1,u:"https://grok.com/?q=",note:"Najpierw pyta, czy wysłać pytanie."},
+  mistral:{n:"Le Chat (Mistral)",acct:1,u:"https://chat.mistral.ai/chat?q=",note:"Wpisuje pytanie, wyślij je jednym kliknięciem."}
+};
+const PRJ0="https://chatgpt.com/g/g-p-6942ff9e5e188191b56043198d04fa67/project";
+const prjOk=u=>{const m=/^(?:https?:\/\/)?(?:www\.)?chatgpt\.com\/g\/(g-p-[A-Za-z0-9-]+)(?:\/project)?\/?(?:[?#].*)?$/.exec(String(u||"").trim());return m?"https://chatgpt.com/g/"+m[1]+"/project":""};
+const aiId=()=>AIS[P.ai]?P.ai:"chatgpt";
+const prjUrl=()=>P.prj?prjOk(P.prjU||PRJ0):"";
 function gptUrl(q,ord,picked){
   const lines=["Uczę się do egzaminu z wyrobów medycznych (zaopatrzenie indywidualne: ortezy, protezy, pomoce techniczne itp.). Pomyśl dokładnie i wyjaśnij, która odpowiedź jest poprawna i dlaczego. Jeśli uważasz, że odpowiedź z mojej bazy jest błędna albo nieaktualna, napisz to wprost.","","Pytanie: "+q.q];
   ord.forEach((j,pos)=>lines.push(L[pos]+". "+q.o[j]));
   lines.push("","Odpowiedź z mojej bazy: "+L[ord.indexOf(q.a)]+". "+q.o[q.a]);
   if(picked!==q.a)lines.push("Mój wybór: "+L[ord.indexOf(picked)]+". "+q.o[picked]);
-  return "https://chatgpt.com/?"+(P.tmp?"temporary-chat=true&":"")+(GPT_MODEL?"model="+encodeURIComponent(GPT_MODEL)+"&":"")+"q="+encodeURIComponent(lines.join("\n"));
+  const t=encodeURIComponent(lines.join("\n")),a=aiId();
+  if(a!=="chatgpt")return AIS[a].u+t;
+  const pu=prjUrl();
+  return pu?pu+"?q="+t:"https://chatgpt.com/?"+(P.tmp?"temporary-chat=true&":"")+"q="+t;
 }
+let AIQ=null;
+function aiLink(){
+  const a=AIS[aiId()],where=aiId()==="chatgpt"&&prjUrl()?"projekt ChatGPT":a.n;
+  $("qGptSr").textContent=" (otwiera "+where+" w nowej karcie)";$("qGpt").title="Otwiera "+where+" w nowej karcie z tym pytaniem";
+  if(AIQ)$("qGpt").href=gptUrl(AIQ.q,AIQ.ord,AIQ.j);
+}
+function aiForm(){
+  const a=aiId(),pu=prjUrl();
+  $("aiGpt").hidden=a!=="chatgpt";$("aiPrj").checked=!!P.prj;$("aiPrjF").hidden=!P.prj;
+  $("aiTmp").disabled=!!pu;$("aiTmp").checked=!!P.tmp&&!pu;
+  $("aiTmpN").textContent=pu?"Wyłączony, bo pytanie trafia do projektu.":"Tylko po zalogowaniu. Bez konta ChatGPT najpierw pokaże logowanie.";
+  $("aiPrjE").textContent=P.prj&&!pu?"To nie wygląda na link do projektu ChatGPT. Pytanie trafi do zwykłego czatu.":"";
+  $("aiPrjU").setAttribute("aria-invalid",P.prj&&!pu?"true":"false");
+  aiLink();
+}
+$("aiList").innerHTML=Object.entries(AIS).map(([k,a])=>`<label class="prov"><input type="radio" name="aiP" value="${k}" aria-describedby="aiN-${k}"><span><b>${a.n}<span class="acct${a.acct?"":" free"}">${a.acct?"wymaga konta":"bez konta"}</span></b><small id="aiN-${k}">${a.note}</small></span></label>`).join("");
+$("aiList").querySelectorAll("input").forEach(r=>{r.onchange=()=>{P.ai=r.value;saveP();aiForm();say("Zapytaj AI: "+AIS[r.value].n+(AIS[r.value].acct?", wymaga konta":""))}});
+$("aiPrj").onchange=()=>{P.prj=$("aiPrj").checked;saveP();aiForm()};
+$("aiPrjU").oninput=()=>{P.prjU=$("aiPrjU").value.trim();saveP();aiForm()};
+$("aiTmp").onchange=()=>{P.tmp=$("aiTmp").checked;saveP();aiForm()};
+$("qBox").addEventListener("click",e=>{if(e.target.closest("#qAiSet")){
+  $("aiList").querySelector(`input[value="${aiId()}"]`).checked=true;$("aiPrjU").value=P.prjU||PRJ0;aiForm();$("aiDlg").showModal()}});
+$("aiDlg").addEventListener("click",e=>{if(e.target===$("aiDlg"))$("aiDlg").close()});
+$("aiDlg").addEventListener("close",()=>{const g=$("qAiSet");if(g&&!$("qAi").hidden)g.focus({preventScroll:true})});
 
 /* HEADER */
 function header(){
@@ -449,7 +530,7 @@ function renderQuiz(foc){
     <p class="qt" id="qText" tabindex="-1">${esc(q.q)}</p>
     <div class="opts" role="group" aria-labelledby="qText">${QZ.ord.map((j,pos)=>`<button class="op" type="button" data-j="${j}"><span class="k" aria-hidden="true">${L[pos]}</span><span class="tx"><span class="sr">${L[pos]}. </span>${esc(q.o[j])}</span></button>`).join("")}</div>
     <div id="qEx"></div>
-    <div class="nav qnav"><button class="btn" id="qNext" type="button" hidden>Dalej</button><button class="btn sec" id="qSkip" type="button">Pomiń</button><a class="btn sec" id="qGpt" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer" hidden title="Otwiera ChatGPT w nowej karcie z tym pytaniem"><span class="ai" aria-hidden="true">✨</span>Zapytaj AI<span class="sr"> (otwiera ChatGPT w nowej karcie)</span></a><span class="hint kb" id="qHint">Klawisze 1–4 wybierają odpowiedź</span></div></div>`;
+    <div class="nav qnav"><button class="btn" id="qNext" type="button" hidden>Dalej</button><button class="btn sec" id="qSkip" type="button">Pomiń</button><span class="split" id="qAi" hidden><a class="btn sec" id="qGpt" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer"><span class="ai" aria-hidden="true">✨</span>Zapytaj AI<span class="sr" id="qGptSr"></span></a><button class="btn sec gear" id="qAiSet" type="button" aria-haspopup="dialog" aria-label="Ustawienia Zapytaj AI" title="Ustawienia Zapytaj AI"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.32 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></span><span class="hint kb" id="qHint">Klawisze 1–4 wybierają odpowiedź</span></div></div>`;
   box.querySelectorAll(".op").forEach(b=>b.onclick=()=>answer(+b.dataset.j));
   $("qNext").onclick=next;$("qSkip").onclick=next;if(foc)focusEl($("qText"));
 }
@@ -458,11 +539,10 @@ function answer(j){
   const q=QI[QZ.pool[QZ.i]],ok=j===q.a;QZ.n++;if(ok)QZ.ok++;record(q,ok);
   document.querySelectorAll("#qBox .op").forEach(b=>{const k=+b.dataset.j;b.disabled=true;if(k===q.a){b.classList.add("ok");b.insertAdjacentHTML("beforeend",`<span class="tg">✓ poprawna</span>`)}else if(k===j){b.classList.add("bad");b.insertAdjacentHTML("beforeend",`<span class="tg">✗ Twój wybór</span>`)}});
   const pg=q.p?` <span class="pg">(podręcznik, s. ${q.p})</span>`:"";
-  $("qEx").innerHTML=`<div class="xp ${ok?"":"no"}"><strong>${ok?"Dobrze.":"Źle. Poprawna odpowiedź: "+L[QZ.ord.indexOf(q.a)]+"."}</strong>${esc(q.e)}${pg}${ok?`<div><button class="btn ghost" id="qGuess" type="button" aria-pressed="false">To był strzał, powtórz</button></div>`:""}</div>${q.flag?`<div class="note"><b>Uwaga:</b> ${esc(q.flag)}</div>`:""}<label class="gtmp"><input type="checkbox" id="qTmp" ${P.tmp?"checked":""}> <span>Zapytaj AI otwiera czat tymczasowy <span>(działa tylko po zalogowaniu do ChatGPT)</span></span></label>`;
-  $("qTmp").onchange=()=>{P.tmp=$("qTmp").checked;saveP();$("qGpt").href=gptUrl(q,QZ.ord,j);say(P.tmp?"Czat tymczasowy włączony":"Czat tymczasowy wyłączony")};
+  $("qEx").innerHTML=`<div class="xp ${ok?"":"no"}"><strong>${ok?"Dobrze.":"Źle. Poprawna odpowiedź: "+L[QZ.ord.indexOf(q.a)]+"."}</strong>${esc(q.e)}${pg}${ok?`<div><button class="btn ghost" id="qGuess" type="button" aria-pressed="false">To był strzał, powtórz</button></div>`:""}</div>${q.flag?`<div class="note"><b>Uwaga:</b> ${esc(q.flag)}</div>`:""}`;
   $("qNext").hidden=false;$("qSkip").hidden=true;$("qHint").hidden=true;
   if(ok)$("qGuess").onclick=()=>{const g=$("qGuess");if(g.getAttribute("aria-pressed")==="true")return;g.setAttribute("aria-pressed","true");g.textContent="Dodano do powtórki";S.r[q.id]=0;S.b[q.id]=[0,today()];save();header();say("Pytanie wróci do powtórki i jest na liście błędów")};
-  $("qGpt").href=gptUrl(q,QZ.ord,j);$("qGpt").hidden=false;$("qNext").focus({preventScroll:true});
+  AIQ={q,ord:QZ.ord,j};aiLink();$("qAi").hidden=false;$("qNext").focus({preventScroll:true});
   /* show the explanation above the sticky action bar, but never push the question's answers off the top */
   const r=$("qEx").getBoundingClientRect(),lim=innerHeight-(phone()?150:84);
   if(r.bottom>lim)scrollBy({top:Math.max(0,Math.min(r.bottom-lim,r.top-(phone()?120:90))),behavior:SM});
@@ -619,7 +699,7 @@ TABS.forEach((t,i)=>{t.onclick=()=>{show(t.dataset.v);toPanel(t.dataset.v)};t.on
 document.addEventListener("keydown",e=>{
   if(e.altKey||e.ctrlKey||e.metaKey)return;
   const t=e.target,typing=t.closest&&t.closest("input,select,textarea"),inter=t.closest&&t.closest("input,select,textarea,button,a,[role=button],[role=tab]");
-  if(typing)return;
+  if(typing||$("aiDlg").open)return;
   if(!$("v-quiz").hidden){const n=+e.key;if(n>=1&&n<=4){const b=document.querySelectorAll("#qBox .op")[n-1];if(b&&!b.disabled){e.preventDefault();answer(+b.dataset.j)}}if(e.key==="Enter"&&QZ.done&&!inter){e.preventDefault();next()}}
   if(!$("v-cards").hidden&&$("fl")&&(!inter||t.id==="fl")){if(e.key===" "&&!inter){e.preventDefault();$("fl").click()}if(e.key==="ArrowRight"){e.preventDefault();CD.i++;renderCard();focusEl($("fl"))}if(e.key==="ArrowLeft"){e.preventDefault();CD.i=(CD.i-1+CD.pool.length)%CD.pool.length;renderCard();focusEl($("fl"))}}
 });
