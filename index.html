@@ -137,6 +137,8 @@ input[type=search]{flex:1 1 240px}
 @media(max-width:699px){.qnav{bottom:calc(66px + env(safe-area-inset-bottom,0px))}}
 .qnav .btn{flex:1 1 auto}@media(min-width:521px){.qnav .btn{flex:0 0 auto}}
 .ai{margin-right:7px;font-size:1.05em;line-height:1}
+.gtmp{display:flex;gap:8px;align-items:flex-start;margin-top:12px;font-size:14px;color:var(--mute);cursor:pointer;width:fit-content}
+.gtmp input{width:18px;height:18px;margin:1px 0 0;flex:none;accent-color:var(--acc)}
 .xp .btn{margin-top:10px;min-height:40px;padding:7px 14px;font-size:15px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:clamp(16px,3vw,30px)}
 .meta{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
@@ -366,7 +368,7 @@ const KEY="wyroby-v1";
 let S={r:{},b:{},k:{}};
 try{const x=JSON.parse(localStorage.getItem(KEY)||"null");if(x&&x.r)S={r:x.r||{},b:x.b||{},k:x.k||{}}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-const PKEY="wyroby-pref";let P={ord:"rand",exN:"30",exT:true};
+const PKEY="wyroby-pref";let P={ord:"rand",exN:"30",exT:true,tmp:false};
 try{const x=JSON.parse(localStorage.getItem(PKEY)||"null");if(x&&typeof x==="object")P=Object.assign(P,x)}catch(e){}
 const saveP=()=>{try{localStorage.setItem(PKEY,JSON.stringify(P))}catch(e){}};
 const today=()=>{const d=new Date();return Math.floor((d.getTime()-d.getTimezoneOffset()*6e4)/864e5)};
@@ -377,16 +379,21 @@ function record(q,ok){
   S.r[q.id]=ok?1:0;S.b[q.id]=[nb,today()+GAP[nb]];save();header();
 }
 
-/* ChatGPT link: ?q= prefills and sends the prompt, temporary-chat=true opens a temporary chat.
-   Neither is officially documented by OpenAI. A model name adds &model=; left empty because in
-   earlier testing it had no visible effect and a retired model name reportedly hangs the page. */
+/* ChatGPT link (none of these parameters is documented by OpenAI; tested logged out on 2026-12-28):
+   ?q=      fills in the prompt and sends it at once, logged in or out.
+   ?prompt= only fills it in, does not send.
+   temporary-chat=true  sends a logged-out visitor to the login page (prompt runs after login);
+            logged-out ChatGPT has no temporary chats at all, and a page cannot tell whether
+            the reader is logged in. So it is opt-in (P.tmp, "czat tymczasowy" checkbox).
+   temporaryChat / temporary_chat, hints=, model=  were ignored (chat still sent normally).
+   GPT_MODEL adds &model=; left empty because it had no visible effect. */
 const GPT_MODEL="";
 function gptUrl(q,ord,picked){
   const lines=["Uczę się do egzaminu z wyrobów medycznych (zaopatrzenie indywidualne: ortezy, protezy, pomoce techniczne itp.). Pomyśl dokładnie i wyjaśnij, która odpowiedź jest poprawna i dlaczego. Jeśli uważasz, że odpowiedź z mojej bazy jest błędna albo nieaktualna, napisz to wprost.","","Pytanie: "+q.q];
   ord.forEach((j,pos)=>lines.push(L[pos]+". "+q.o[j]));
   lines.push("","Odpowiedź z mojej bazy: "+L[ord.indexOf(q.a)]+". "+q.o[q.a]);
   if(picked!==q.a)lines.push("Mój wybór: "+L[ord.indexOf(picked)]+". "+q.o[picked]);
-  return "https://chatgpt.com/?temporary-chat=true"+(GPT_MODEL?"&model="+encodeURIComponent(GPT_MODEL):"")+"&q="+encodeURIComponent(lines.join("\n"));
+  return "https://chatgpt.com/?"+(P.tmp?"temporary-chat=true&":"")+(GPT_MODEL?"model="+encodeURIComponent(GPT_MODEL)+"&":"")+"q="+encodeURIComponent(lines.join("\n"));
 }
 
 /* HEADER */
@@ -451,7 +458,8 @@ function answer(j){
   const q=QI[QZ.pool[QZ.i]],ok=j===q.a;QZ.n++;if(ok)QZ.ok++;record(q,ok);
   document.querySelectorAll("#qBox .op").forEach(b=>{const k=+b.dataset.j;b.disabled=true;if(k===q.a){b.classList.add("ok");b.insertAdjacentHTML("beforeend",`<span class="tg">✓ poprawna</span>`)}else if(k===j){b.classList.add("bad");b.insertAdjacentHTML("beforeend",`<span class="tg">✗ Twój wybór</span>`)}});
   const pg=q.p?` <span class="pg">(podręcznik, s. ${q.p})</span>`:"";
-  $("qEx").innerHTML=`<div class="xp ${ok?"":"no"}"><strong>${ok?"Dobrze.":"Źle. Poprawna odpowiedź: "+L[QZ.ord.indexOf(q.a)]+"."}</strong>${esc(q.e)}${pg}${ok?`<div><button class="btn ghost" id="qGuess" type="button" aria-pressed="false">To był strzał, powtórz</button></div>`:""}</div>${q.flag?`<div class="note"><b>Uwaga:</b> ${esc(q.flag)}</div>`:""}`;
+  $("qEx").innerHTML=`<div class="xp ${ok?"":"no"}"><strong>${ok?"Dobrze.":"Źle. Poprawna odpowiedź: "+L[QZ.ord.indexOf(q.a)]+"."}</strong>${esc(q.e)}${pg}${ok?`<div><button class="btn ghost" id="qGuess" type="button" aria-pressed="false">To był strzał, powtórz</button></div>`:""}</div>${q.flag?`<div class="note"><b>Uwaga:</b> ${esc(q.flag)}</div>`:""}<label class="gtmp"><input type="checkbox" id="qTmp" ${P.tmp?"checked":""}> <span>Zapytaj AI otwiera czat tymczasowy <span>(działa tylko po zalogowaniu do ChatGPT)</span></span></label>`;
+  $("qTmp").onchange=()=>{P.tmp=$("qTmp").checked;saveP();$("qGpt").href=gptUrl(q,QZ.ord,j);say(P.tmp?"Czat tymczasowy włączony":"Czat tymczasowy wyłączony")};
   $("qNext").hidden=false;$("qSkip").hidden=true;$("qHint").hidden=true;
   if(ok)$("qGuess").onclick=()=>{const g=$("qGuess");if(g.getAttribute("aria-pressed")==="true")return;g.setAttribute("aria-pressed","true");g.textContent="Dodano do powtórki";S.r[q.id]=0;S.b[q.id]=[0,today()];save();header();say("Pytanie wróci do powtórki i jest na liście błędów")};
   $("qGpt").href=gptUrl(q,QZ.ord,j);$("qGpt").hidden=false;$("qNext").focus({preventScroll:true});
