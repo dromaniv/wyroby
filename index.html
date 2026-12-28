@@ -132,6 +132,7 @@ input[type=search]{flex:1 1 240px}
 .qnav{position:sticky;bottom:0;z-index:3;background:var(--panel);margin:18px calc(-1*clamp(16px,3vw,30px)) calc(-1*clamp(16px,3vw,30px));padding:12px clamp(16px,3vw,30px);border-radius:0 0 16px 16px;border-top:1px solid var(--line)}
 @media(max-width:699px){.qnav{bottom:calc(66px + env(safe-area-inset-bottom,0px))}}
 .qnav .btn{flex:1 1 auto}@media(min-width:521px){.qnav .btn{flex:0 0 auto}}
+.ai{margin-right:7px;font-size:1.05em;line-height:1}
 .xp .btn{margin-top:10px;min-height:40px;padding:7px 14px;font-size:15px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:clamp(16px,3vw,30px)}
 .meta{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
@@ -437,7 +438,7 @@ function renderQuiz(foc){
     <p class="qt" id="qText" tabindex="-1">${esc(q.q)}</p>
     <div class="opts" role="group" aria-labelledby="qText">${QZ.ord.map((j,pos)=>`<button class="op" type="button" data-j="${j}"><span class="k" aria-hidden="true">${L[pos]}</span><span class="tx"><span class="sr">${L[pos]}. </span>${esc(q.o[j])}</span></button>`).join("")}</div>
     <div id="qEx"></div>
-    <div class="nav qnav"><button class="btn" id="qNext" type="button" hidden>Dalej</button><button class="btn sec" id="qSkip" type="button">Pomiń</button><a class="btn sec" id="qGpt" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer" hidden>Zapytaj ChatGPT<span class="sr"> (otwiera się w nowej karcie)</span></a><span class="hint kb" id="qHint">Klawisze 1–4 wybierają odpowiedź</span></div></div>`;
+    <div class="nav qnav"><button class="btn" id="qNext" type="button" hidden>Dalej</button><button class="btn sec" id="qSkip" type="button">Pomiń</button><a class="btn sec" id="qGpt" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer" hidden title="Otwiera ChatGPT w nowej karcie z tym pytaniem"><span class="ai" aria-hidden="true">✨</span>Zapytaj AI<span class="sr"> (otwiera ChatGPT w nowej karcie)</span></a><span class="hint kb" id="qHint">Klawisze 1–4 wybierają odpowiedź</span></div></div>`;
   box.querySelectorAll(".op").forEach(b=>b.onclick=()=>answer(+b.dataset.j));
   $("qNext").onclick=next;$("qSkip").onclick=next;if(foc)focusEl($("qText"));
 }
