@@ -1,3 +1,3 @@
-# farma
+# wyroby
 
-Powtórka z wyrobów medycznych: https://dromaniv.github.io/farma/
+Powtórka z wyrobów medycznych: https://dromaniv.github.io/wyroby/
