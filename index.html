@@ -160,7 +160,6 @@ input[type=search]{flex:1 1 240px}
 .aif{display:grid;gap:4px;margin-left:28px}.aif[hidden]{display:none}
 .aif input{font-size:15px;color:var(--ink);background:var(--bg);border:1px solid var(--edge);border-radius:10px;padding:9px 12px;min-height:44px;width:100%}
 .aif .err{color:var(--bad);font-size:14px}
-.aino{font-size:14px;color:var(--mute);margin:0}
 .dlgf{display:flex;justify-content:flex-end;position:sticky;bottom:0;background:var(--bg);margin:0 calc(-1*clamp(18px,4vw,26px)) calc(-1*clamp(18px,4vw,26px));padding:12px clamp(18px,4vw,26px) clamp(14px,3vw,20px);border-top:1px solid var(--line)}
 .xp .btn{margin-top:10px;min-height:40px;padding:7px 14px;font-size:15px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:clamp(16px,3vw,30px)}
@@ -358,8 +357,7 @@ th{font-size:15px}
 </div></main>
 <dialog id="aiDlg" aria-labelledby="aiH"><form method="dialog">
   <h2 id="aiH">Ustawienia „Zapytaj AI”</h2>
-  <fieldset><legend>Gdzie zadać pytanie</legend><div id="aiList" style="display:grid;gap:8px"></div>
-    <p class="aino">Nie działają z linkiem (gubią pytanie): Gemini, Copilot, DeepSeek.</p></fieldset>
+  <fieldset><legend>Gdzie zadać pytanie</legend><div id="aiList" style="display:grid;gap:8px"></div></fieldset>
   <fieldset id="aiGpt"><legend>ChatGPT</legend>
     <label class="aichk"><input type="checkbox" id="aiPrj"><span>Otwieraj w projekcie ChatGPT<small>Wymaga zalogowania na konto, które ma dostęp do projektu. Inne osoby zobaczą błąd albo stronę logowania.</small></span></label>
     <div class="aif" id="aiPrjF"><label for="aiPrjU">Link do projektu</label><input type="url" id="aiPrjU" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://chatgpt.com/g/g-p-…/project" aria-describedby="aiPrjE"><small class="err" id="aiPrjE" aria-live="polite"></small></div>
@@ -402,7 +400,7 @@ const KEY="wyroby-v1";
 let S={r:{},b:{},k:{}};
 try{const x=JSON.parse(localStorage.getItem(KEY)||"null");if(x&&x.r)S={r:x.r||{},b:x.b||{},k:x.k||{}}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-const PKEY="wyroby-pref";let P={ord:"rand",exN:"30",exT:true,tmp:false,ai:"chatgpt",prj:true,prjU:""};
+const PKEY="wyroby-pref";let P={ord:"rand",exN:"30",exT:true,tmp:false,ai:"chatgpt",prj:false,prjU:""};
 try{const x=JSON.parse(localStorage.getItem(PKEY)||"null");if(x&&typeof x==="object")P=Object.assign(P,x)}catch(e){}
 const saveP=()=>{try{localStorage.setItem(PKEY,JSON.stringify(P))}catch(e){}};
 const today=()=>{const d=new Date();return Math.floor((d.getTime()-d.getTimezoneOffset()*6e4)/864e5)};
@@ -460,7 +458,7 @@ function aiLink(){
 }
 function aiForm(){
   const a=aiId(),pu=prjUrl();
-  $("aiGpt").hidden=a!=="chatgpt";$("aiPrj").checked=!!P.prj;$("aiPrjF").hidden=!P.prj;
+  $("aiGpt").hidden=a!=="chatgpt";$("aiPrj").checked=!!P.prj;
   $("aiTmp").disabled=!!pu;$("aiTmp").checked=!!P.tmp&&!pu;
   $("aiTmpN").textContent=pu?"Wyłączony, bo pytanie trafia do projektu.":"Tylko po zalogowaniu. Bez konta ChatGPT najpierw pokaże logowanie.";
   $("aiPrjE").textContent=P.prj&&!pu?"To nie wygląda na link do projektu ChatGPT. Pytanie trafi do zwykłego czatu.":"";
